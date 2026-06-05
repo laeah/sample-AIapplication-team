@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding: 혁신인가, 무모함인가?</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1c1c28;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --accent3: #c084fc;
+    --neon: #e879f9;
+    --gold: #f59e0b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --border: rgba(124,58,237,0.3);
+    --glow: 0 0 40px rgba(124,58,237,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* ── SLIDESHOW CONTAINER ── */
+  #slideshow {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1),
+                transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    transform: translateX(60px);
+    padding: 5vh 6vw;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+    pointer-events: none;
+  }
+
+  /* ── SLIDE BACKGROUNDS ── */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(124,58,237,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 20% 80%, rgba(168,85,247,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .slide-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .slide-number {
+    position: absolute;
+    top: 3.5vh;
+    right: 4vw;
+    font-size: clamp(11px,1.1vw,13px);
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    font-weight: 400;
+  }
+
+  .slide-tag {
+    font-size: clamp(10px,1vw,12px);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    font-weight: 600;
+    margin-bottom: 1.2vh;
+  }
+
+  h1 {
+    font-size: clamp(36px,5.5vw,72px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: clamp(26px,3.5vw,46px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: clamp(16px,1.8vw,22px);
+    font-weight: 600;
+    color: var(--accent3);
+  }
+
+  p, li {
+    font-size: clamp(13px,1.25vw,17px);
+    line-height: 1.7;
+    color: var(--text2);
+  }
+
+  .highlight { color: var(--neon); font-weight: 700; }
+  .accent-text { color: var(--accent2); font-weight: 600; }
+  .gold { color: var(--gold); font-weight: 600; }
+  .danger-text { color: var(--danger); font-weight: 600; }
+  .success-text { color: var(--success); font-weight: 600; }
+
+  /* ── GRADIENT TEXT ── */
+  .grad {
+    background: linear-gradient(135deg, #a855f7, #e879f9, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .grad-blue {
+    background: linear-gradient(135deg, #60a5fa, #818cf8, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(14px,1.8vw,24px) clamp(16px,2vw,28px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+  }
+
+  .card-grid {
+    display: grid;
+    gap: clamp(10px,1.2vw,16px);
+    width: 100%;
+  }
+
+  .card-grid-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(11px,1.1vw,14px);
+  }
+
+  thead tr {
+    background: linear-gradient(90deg, rgba(124,58,237,0.3), rgba(168,85,247,0.2));
+  }
+
+  th {
+    padding: clamp(8px,0.9vw,12px) clamp(10px,1.2vw,16px);
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent3);
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: clamp(7px,0.8vw,11px) clamp(10px,1.2vw,16px);
+    border-bottom: 1px solid rgba(124,58,237,0.1);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(124,58,237,0.05); color: var(--text); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: clamp(10px,0.9vw,12px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .badge-purple { background: rgba(124,58,237,0.3); color: var(--accent3); border: 1px solid rgba(124,58,237,0.5); }
+  .badge-gold   { background: rgba(245,158,11,0.2);  color: var(--gold);    border: 1px solid rgba(245,158,11,0.4); }
+  .badge-red    { background: rgba(239,68,68,0.2);   color: var(--danger);  border: 1px solid rgba(239,68,68,0.4); }
+  .badge-green  { background: rgba(16,185,129,0.2);  color: var(--success); border: 1px solid rgba(16,185,129,0.4); }
+
+  /* ── LISTS ── */
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 0.7vh; }
+  .check-list li { display: flex; align-items: flex-start; gap: 10px; }
+  .check-list li::before { content: '▸'; color: var(--accent2); flex-shrink: 0; margin-top: 2px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--neon));
+    border-radius: 2px;
+    margin: 1.5vh 0;
+  }
+
+  /* ── STAT BOX ── */
+  .stat-box {
+    text-align: center;
+    padding: clamp(12px,1.5vw,20px);
+  }
+
+  .stat-num {
+    font-size: clamp(28px,3.5vw,48px);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #a855f7, #e879f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: clamp(11px,1vw,13px);
+    color: var(--text3);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── QUOTE ── */
+  .quote-block {
+    border-left: 3px solid var(--accent2);
+    padding: clamp(12px,1.5vw,20px) clamp(16px,2vw,24px);
+    background: rgba(124,58,237,0.06);
+    border-radius: 0 12px 12px 0;
+    font-style: italic;
+  }
+
+  .quote-author {
+    margin-top: 0.8vh;
+    font-size: clamp(11px,1vw,13px);
+    color: var(--accent3);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; height: 8px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--neon)); }
+
+  /* ── ICON EMOJI ── */
+  .big-icon { font-size: clamp(28px,3.5vw,48px); line-height: 1; }
+
+  /* ── FLOW ARROWS ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px,0.8vw,12px);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: clamp(8px,1vw,14px) clamp(12px,1.5vw,20px);
+    text-align: center;
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .flow-arrow { color: var(--accent2); font-size: 1.3em; flex-shrink: 0; }
+
+  /* ── NAVIGATION ── */
+  #nav {
+    position: fixed;
+    bottom: 3.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(8px,1vw,14px);
+    background: rgba(18,18,26,0.85);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    transition: opacity 0.3s;
+  }
+
+  #nav.hidden { opacity: 0; pointer-events: none; }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    width: clamp(30px,2.8vw,38px);
+    height: clamp(30px,2.8vw,38px);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #progress-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .dot.active { background: var(--accent2); width: 18px; border-radius: 3px; }
+
+  #slide-counter {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  /* ── FULLSCREEN HINT ── */
+  #fullscreen-hint {
+    position: fixed;
+    top: 3.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.35);
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 12px;
+    color: var(--accent3);
+    z-index: 100;
+    cursor: pointer;
+    transition: opacity 0.4s;
+    letter-spacing: 0.05em;
+  }
+
+  #fullscreen-hint:hover { background: rgba(124,58,237,0.25); }
+  #fullscreen-hint.gone { opacity: 0; pointer-events: none; }
+
+  /* ── VS BOX ── */
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: clamp(10px,1.2vw,16px);
+    align-items: center;
+    width: 100%;
+  }
+
+  .vs-badge {
+    font-size: clamp(22px,2.5vw,36px);
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .pro-card { border-color: rgba(16,185,129,0.4); }
+  .con-card { border-color: rgba(239,68,68,0.4); }
+  .pro-card::before { background: linear-gradient(90deg, transparent, var(--success), transparent); }
+  .con-card::before { background: linear-gradient(90deg, transparent, var(--danger), transparent); }
+
+  /* ── TOOL LOGOS (emoji fallback) ── */
+  .tool-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px,1vw,14px);
+    justify-content: center;
+  }
+
+  .tool-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: clamp(6px,0.7vw,10px) clamp(12px,1.4vw,18px);
+    font-size: clamp(12px,1.1vw,14px);
+    font-weight: 600;
+    transition: border-color 0.2s;
+  }
+
+  .tool-chip:hover { border-color: var(--accent2); }
+
+  /* ── SLIDE-SPECIFIC LAYOUTS ── */
+  .slide-full-center {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .slide-content {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px,1.5vh,20px);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(12px,1.5vw,20px);
+    width: 100%;
+  }
+
+  .two-col-wide {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(12px,1.5vw,20px);
+    width: 100%;
+  }
+
+  /* responsive font size for card content */
+  .card p, .card li { font-size: clamp(12px,1.15vw,15px); }
+  .card h3 { font-size: clamp(14px,1.5vw,18px); margin-bottom: 0.5vh; }
+
+  /* ── ENDING SLIDE ── */
+  .ending-orb {
+    width: clamp(120px,14vw,180px);
+    height: clamp(120px,14vw,180px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168,85,247,0.5) 0%, rgba(124,58,237,0.2) 50%, transparent 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(48px,6vw,80px);
+    box-shadow: 0 0 60px rgba(168,85,247,0.4), 0 0 120px rgba(124,58,237,0.2);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(168,85,247,0.4), 0 0 120px rgba(124,58,237,0.2); }
+    50% { transform: scale(1.04); box-shadow: 0 0 80px rgba(168,85,247,0.6), 0 0 160px rgba(124,58,237,0.3); }
+  }
+
+  .header-line {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px,1vw,14px);
+  }
+
+  .section-title-wrap {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.2vh;
+    margin-bottom: 0.5vh;
+  }
+</style>
+</head>
+<body>
+
+<div id="fullscreen-hint" onclick="toggleFullscreen()">⛶ 전체화면 (F)</div>
+
+<div id="slideshow">
+
+  <!-- ══════════════════════════════════
+       SLIDE 01 — TITLE
+  ══════════════════════════════════ -->
+  <div class="slide slide-full-center active" id="slide-1">
+    <div class="slide-grid"></div>
+    <div class="slide-number">01 / 15</div>
+    <div style="text-align:center; max-width:900px; display:flex; flex-direction:column; align-items:center; gap:1.8vh;">
+      <div class="slide-tag">Ars Technica · 2025.03 리포트</div>
+      <h1 class="grad">Vibe Coding</h1>
+      <h1 style="font-size:clamp(22px,3.2vw,44px); color:var(--text2); font-weight:300;">AI로 코딩하는 새로운 물결 —</h1>
+      <h1 style="font-size:clamp(20px,2.8vw,38px); color:var(--text);">혁신인가, 무모함인가?</h1>
+      <div class="divider"></div>
+      <p style="color:var(--text3); font-size:clamp(12px,1.1vw,15px); letter-spacing:0.08em;">
+        "멋지게 위험한(Gnarly) 것인가, 무모한(Reckless) 것인가? 어쩌면 둘 다."
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 02 — AGENDA
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-2">
+    <div class="slide-grid"></div>
+    <div class="slide-number">02 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Contents</div>
+        <h2>오늘의 발표 순서</h2>
+      </div>
+      <div class="card-grid card-grid-2">
+        <div class="card">
+          <h3>🧭 개념 & 배경</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>Vibe Coding이란 무엇인가</p></li>
+            <li><p>탄생 배경과 Andrej Karpathy</p></li>
+            <li><p>기존 코딩과의 차이점</p></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🛠 도구 & 생태계</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>주요 AI 코딩 도구 비교</p></li>
+            <li><p>Cursor · Copilot · Replit</p></li>
+            <li><p>실사용 워크플로우</p></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>⚖️ 찬반 논쟁</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>장점: 접근성 · 속도 · 생산성</p></li>
+            <li><p>위험: 보안 · 품질 · 의존성</p></li>
+            <li><p>전문가 vs 비전문가 시각</p></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🔭 전망 & 시사점</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>개발자의 역할 변화</p></li>
+            <li><p>Y Combinator 동향</p></li>
+            <li><p>미래 방향과 결론</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 03 — WHAT IS VIBE CODING
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-3">
+    <div class="slide-grid"></div>
+    <div class="slide-number">03 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Definition</div>
+        <h2>Vibe Coding이란?</h2>
+      </div>
+      <div class="quote-block">
+        <p style="color:var(--text); font-size:clamp(13px,1.3vw,17px);">
+          "Fully give in to the vibes, embrace exponentials, and forget that the code even exists."
+        </p>
+        <div class="quote-author">— Andrej Karpathy (전 OpenAI 연구원)</div>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <p>자연어(영어)로 원하는 프로그램을 <span class="highlight">설명</span>하면, AI 모델이 실제 작동하는 <span class="highlight">코드로 번역</span>해 주는 개발 방식입니다.</p>
+          <p>개발자는 코드가 <em>어떻게</em> 작동하는지 이해하지 않아도 소프트웨어를 만들 수 있습니다.</p>
+          <div class="card" style="margin-top:0.5vh;">
+            <h3>핵심 특징</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>코드 이해 없이 소프트웨어 생성 가능</p></li>
+              <li><p>LLM(대형 언어 모델)이 번역 담당</p></li>
+              <li><p>비개발자도 앱 제작 진입 가능</p></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(124,58,237,0.08);">
+          <h3>작동 흐름</h3>
+          <div style="display:flex; flex-direction:column; gap:0.8vh; margin-top:1vh;">
+            <div class="flow-step" style="flex:none;">
+              <div class="big-icon">💬</div>
+              <p style="font-size:clamp(11px,1vw,13px); color:var(--text); margin-top:4px;">자연어로 요구사항 입력</p>
+            </div>
+            <div style="text-align:center; color:var(--accent2); font-size:1.4em;">↓</div>
+            <div class="flow-step" style="flex:none;">
+              <div class="big-icon">🤖</div>
+              <p style="font-size:clamp(11px,1vw,13px); color:var(--text); margin-top:4px;">AI가 코드 자동 생성</p>
+            </div>
+            <div style="text-align:center; color:var(--accent2); font-size:1.4em;">↓</div>
+            <div class="flow-step" style="flex:none;">
+              <div class="big-icon">✅</div>
+              <p style="font-size:clamp(11px,1vw,13px); color:var(--text); margin-top:4px;">결과 확인 & 반복 수정</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 04 — ORIGIN
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-4">
+    <div class="slide-grid"></div>
+    <div class="slide-number">04 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Origin</div>
+        <h2>탄생 배경</h2>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:1.2vh;">
+          <div class="card">
+            <h3>👤 Andrej Karpathy</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>전 OpenAI 연구원 · Tesla AI 총괄</p></li>
+              <li><p>2025년 2월 X(트위터)에서 용어 제시</p></li>
+              <li><p><span class="accent-text">"가장 핫한 프로그래밍 언어는 영어"</span></p></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📈 급속한 확산</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>기술 커뮤니티에서 빠르게 화제</p></li>
+              <li><p>Collins Dictionary <span class="gold">2025 올해의 단어</span> 선정</p></li>
+              <li><p>Merriam-Webster 트렌딩 용어 등재</p></li>
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:1.2vh;">
+          <div class="card">
+            <h3>🌱 기술적 배경</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>ChatGPT · Claude 등 LLM의 코딩 능력 급향상</p></li>
+              <li><p>Cursor · GitHub Copilot · Replit Agent 등장</p></li>
+              <li><p>비개발자도 쉽게 쓸 수 있는 UI 제공</p></li>
+            </ul>
+          </div>
+          <div class="card" style="background:rgba(245,158,11,0.06); border-color:rgba(245,158,11,0.3);">
+            <h3 style="color:var(--gold);">🏆 상징적 순간</h3>
+            <p style="margin-top:0.6vh;">Y Combinator 2025 코호트의 <span class="gold">25%</span>가 코드베이스의 <span class="gold">95% 이상</span>을 AI로 생성했다고 보고</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 05 — TRADITIONAL vs VIBE
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-5">
+    <div class="slide-grid"></div>
+    <div class="slide-number">05 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Comparison</div>
+        <h2>전통적 코딩 vs Vibe Coding</h2>
+      </div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>전통적 코딩</th>
+              <th>Vibe Coding</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🎯 <strong>작성 방식</strong></td>
+              <td>개발자가 직접 한 줄씩 작성</td>
+              <td>자연어 프롬프트로 AI에게 위임</td>
+            </tr>
+            <tr>
+              <td>📚 <strong>필요 지식</strong></td>
+              <td>문법·알고리즘·자료구조 필수</td>
+              <td>코드 이해 불필요, 의도 전달만</td>
+            </tr>
+            <tr>
+              <td>⚡ <strong>개발 속도</strong></td>
+              <td>시간 소요, 높은 학습 곡선</td>
+              <td><span class="success-text">수 분 ~ 수 시간으로 단축</span></td>
+            </tr>
+            <tr>
+              <td>🔍 <strong>코드 품질</strong></td>
+              <td>개발자 역량에 따라 일관성 확보</td>
+              <td><span class="danger-text">보안·유지보수 문제 잠재</span></td>
+            </tr>
+            <tr>
+              <td>🔒 <strong>보안</strong></td>
+              <td>직접 검토, 취약점 인지 가능</td>
+              <td>AI 오류 · 환각(hallucination) 위험</td>
+            </tr>
+            <tr>
+              <td>👥 <strong>사용 대상</strong></td>
+              <td>훈련된 소프트웨어 개발자</td>
+              <td>누구나 — 비개발자 포함</td>
+            </tr>
+            <tr>
+              <td>🛠 <strong>적합 규모</strong></td>
+              <td>소규모~대규모 모두 가능</td>
+              <td>프로토타입·개인 프로젝트 최적</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 06 — TOOLS
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-6">
+    <div class="slide-grid"></div>
+    <div class="slide-number">06 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Tools</div>
+        <h2>주요 Vibe Coding 도구</h2>
+      </div>
+      <div class="card-grid card-grid-3">
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.8vh;">
+            <span class="big-icon">⚡</span>
+            <h3>Cursor</h3>
+          </div>
+          <span class="badge badge-purple">IDE</span>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>VS Code 기반 AI 편집기</p></li>
+            <li><p>자연어 프롬프트로 코드 작성</p></li>
+            <li><p>Composer 기능으로 대규모 변경</p></li>
+            <li><p>경험 있는 개발자에게 인기</p></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.8vh;">
+            <span class="big-icon">🐙</span>
+            <h3>GitHub Copilot</h3>
+          </div>
+          <span class="badge badge-green">AI 보조</span>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>Microsoft / OpenAI 협업 제품</p></li>
+            <li><p>에디터 내 실시간 코드 제안</p></li>
+            <li><p>Agent Mode로 자율 작업</p></li>
+            <li><p>기존 워크플로우 통합 용이</p></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.8vh;">
+            <span class="big-icon">🔁</span>
+            <h3>Replit Agent</h3>
+          </div>
+          <span class="badge badge-gold">클라우드</span>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p>클라우드 기반 통합 개발환경</p></li>
+            <li><p>즉시 배포 가능한 인프라 제공</p></li>
+            <li><p>비개발자 접근성 최고 수준</p></li>
+            <li><p>AI 에이전트가 전체 앱 빌드</p></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0.5vh; background:rgba(124,58,237,0.05);">
+        <p style="text-align:center; color:var(--text2);">
+          이 외에도 <span class="accent-text">Windsurf(Codeium)</span> · <span class="accent-text">Bolt.new</span> · <span class="accent-text">Lovable</span> · <span class="accent-text">Superwhisper</span> 등이 시장에서 성장 중
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 07 — WHO USES IT
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-7">
+    <div class="slide-grid"></div>
+    <div class="slide-number">07 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Users</div>
+        <h2>누가 Vibe Coding을 사용하는가?</h2>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <div class="card">
+            <h3>🧑‍💻 비개발자 · 아마추어</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>기술 지식 없이 아이디어를 빠르게 프로토타이핑</p></li>
+              <li><p>주말 프로젝트, 개인 앱 등 소규모 실험에 활용</p></li>
+              <li><p>창업 초기 단계에서 MVP 빠르게 구현</p></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🏢 스타트업 창업자</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>개발팀 없이도 제품 데모 제작 가능</p></li>
+              <li><p>Y Combinator 스타트업 중 AI 코드 비율 급증</p></li>
+              <li><p>개발 비용 및 시간 대폭 절감</p></li>
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <div class="card">
+            <h3>⚙️ 숙련 개발자</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>반복적인 보일러플레이트 코드 자동화</p></li>
+              <li><p>새 언어 · 프레임워크 탐색 시 보조 도구로</p></li>
+              <li><p>코드 생성 후 직접 검토 · 수정 병행</p></li>
+            </ul>
+          </div>
+          <div class="card" style="background:rgba(245,158,11,0.06); border-color:rgba(245,158,11,0.3);">
+            <h3 style="color:var(--gold);">🎮 Game Jam 사례</h3>
+            <p style="margin-top:0.6vh; color:var(--text2);">Pieter Levels가 주최한 Game Jam: <span class="gold">코드의 80% 이상</span>을 AI로 생성하는 규칙 하에, 웹 기반 멀티플레이어 게임을 제작하는 이벤트 → 큰 호응</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 08 — PROS
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-8">
+    <div class="slide-grid"></div>
+    <div class="slide-number">08 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Benefits</div>
+        <h2 class="success-text">✅ Vibe Coding의 장점</h2>
+      </div>
+      <div class="card-grid card-grid-2">
+        <div class="card pro-card">
+          <h3 class="success-text">🚀 개발 속도 혁명</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>기존 수 시간 → <strong>수 분</strong>으로 단축</p></li>
+            <li><p>간단한 도구와 스크립트를 순식간에 생성</p></li>
+            <li><p>아이디어 → 실제 동작 소프트웨어 빠른 전환</p></li>
+          </ul>
+        </div>
+        <div class="card pro-card">
+          <h3 class="success-text">🌍 낮아진 진입 장벽</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>프로그래밍 언어 문법 몰라도 앱 제작 가능</p></li>
+            <li><p>취미가 있는 사람이면 누구나 도전 가능</p></li>
+            <li><p>소프트웨어 창작의 민주화</p></li>
+          </ul>
+        </div>
+        <div class="card pro-card">
+          <h3 class="success-text">💡 창의적 실험 가속</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>반복 수정 사이클을 빠르게 진행</p></li>
+            <li><p>다양한 아이디어를 저비용으로 검증</p></li>
+            <li><p>비전과 방향에 집중, 기술 구현은 AI에게</p></li>
+          </ul>
+        </div>
+        <div class="card pro-card">
+          <h3 class="success-text">💰 비용 절감 효과</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>스타트업 초기 개발 인력 의존도 감소</p></li>
+            <li><p>반복적 작업(보일러플레이트) 자동화</p></li>
+            <li><p>MVP · 프로토타입 제작 비용 최소화</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 09 — CONS / RISKS
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-9">
+    <div class="slide-grid"></div>
+    <div class="slide-number">09 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Risks</div>
+        <h2 class="danger-text">⚠️ Vibe Coding의 위험</h2>
+      </div>
+      <div class="card-grid card-grid-2">
+        <div class="card con-card">
+          <h3 class="danger-text">🔓 보안 취약점</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>AI는 패턴을 모방하며 보안 결과를 이해 못함</p></li>
+            <li><p>Veracode: AI 생성 코드 <strong>45%</strong>에 결함 존재</p></li>
+            <li><p>취약한 라이브러리 · 의존성 혼입 위험</p></li>
+          </ul>
+        </div>
+        <div class="card con-card">
+          <h3 class="danger-text">👻 AI 환각(Hallucination)</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>존재하지 않는 패키지 · 함수 생성</p></li>
+            <li><p>공격자가 가짜 패키지로 악성코드 배포 가능</p></li>
+            <li><p>PyPI · npm 의존성 혼란(dependency confusion)</p></li>
+          </ul>
+        </div>
+        <div class="card con-card">
+          <h3 class="danger-text">🧩 유지보수의 어려움</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>코드를 이해하지 못하면 수정 · 디버깅 불가</p></li>
+            <li><p>프로젝트 규모가 커질수록 복잡도 폭증</p></li>
+            <li><p>기술 부채(technical debt) 누적 가능</p></li>
+          </ul>
+        </div>
+        <div class="card con-card">
+          <h3 class="danger-text">📉 품질 불안정성</h3>
+          <ul class="check-list" style="margin-top:0.6vh;">
+            <li><p>실제 서비스 환경에서의 신뢰성 불확실</p></li>
+            <li><p>엣지 케이스 · 예외 처리 놓칠 위험</p></li>
+            <li><p>코드 리뷰 · 테스트 없이는 운영 배포 위험</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 10 — REAL CASE
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-10">
+    <div class="slide-grid"></div>
+    <div class="slide-number">10 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Case Study</div>
+        <h2>실제 사례: 멋지게 위험한(Gnarly) 현실</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh;">
+        <div class="two-col">
+          <div class="card" style="border-color:rgba(239,68,68,0.3);">
+            <h3 class="danger-text">🐍 Databricks Snake 사건 (2025)</h3>
+            <p style="margin-top:0.6vh;">AI로 생성된 Python Snake 게임이 정상 작동 → 그러나 보안 연구자가 <span class="danger-text">unsafe pickle 모듈</span> 사용을 발견. 조작된 저장 파일 하나로 임의 코드 실행(RCE) 가능. "코드가 작동해도 안전하지 않을 수 있다"는 교훈</p>
+          </div>
+          <div class="card" style="border-color:rgba(239,68,68,0.3);">
+            <h3 class="danger-text">🎯 Rule Files Backdoor (2025.03)</h3>
+            <p style="margin-top:0.6vh;">보안 기업 Pillar Security가 발견한 취약점. GitHub Copilot · Cursor의 <span class="danger-text">규칙 파일을 조작</span>하면 AI가 악성 코드를 합법적으로 보이게 생성. 수백만 명의 개발자 영향</p>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(245,158,11,0.05); border-color:rgba(245,158,11,0.3);">
+          <h3 style="color:var(--gold);">📊 Veracode 2025 GenAI 코드 보안 리포트</h3>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1vw,14px); margin-top:1vh;">
+            <div class="stat-box">
+              <div class="stat-num">45%</div>
+              <div class="stat-label">AI 생성 코드 샘플 중<br>결함 포함 비율</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" style="background:linear-gradient(135deg,#ef4444,#f97316); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">95%</div>
+              <div class="stat-label">일부 YC 스타트업의<br>AI 생성 코드 비율</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" style="background:linear-gradient(135deg,#10b981,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">25%</div>
+              <div class="stat-label">YC 2025 코호트 중<br>AI 코드 의존 스타트업</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 11 — EXPERT OPINIONS
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-11">
+    <div class="slide-grid"></div>
+    <div class="slide-number">11 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Expert Views</div>
+        <h2>전문가 시각 — 엇갈린 평가</h2>
+      </div>
+      <div class="vs-grid">
+        <div class="card pro-card">
+          <h3 class="success-text">👍 긍정론</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p><em>"개발의 민주화 — 더 많은 사람이 소프트웨어를 만들 수 있게 된다"</em></p></li>
+            <li><p>숙련 개발자에겐 생산성 <strong>10× 향상</strong> 도구</p></li>
+            <li><p>창의성과 비전에 집중할 수 있는 환경</p></li>
+            <li><p>더 많은 사람을 개발 분야로 끌어들임</p></li>
+          </ul>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="card con-card">
+          <h3 class="danger-text">👎 회의론</h3>
+          <ul class="check-list" style="margin-top:0.8vh;">
+            <li><p><em>"코드가 작동해도 안전하거나 올바른 건 아니다"</em></p></li>
+            <li><p>실제 서비스 환경 적용은 <strong>무모할 수 있음</strong></p></li>
+            <li><p>보안·법적 책임을 누가 지는가?</p></li>
+            <li><p>기술 부채를 AI와 함께 쌓는 것</p></li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block" style="margin-top:0.5vh;">
+        <p style="color:var(--text); font-size:clamp(12px,1.15vw,15px);">
+          Ars Technica 결론: <span class="highlight">"멋지게 위험하기도(Gnarly) 하고, 무모하기도(Reckless) 하다 — 어쩌면 두 가지 모두."</span>
+        </p>
+        <div class="quote-author">— Ars Technica, 2025.03</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 12 — DEVELOPER ROLE CHANGE
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-12">
+    <div class="slide-grid"></div>
+    <div class="slide-number">12 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Future of Work</div>
+        <h2>개발자의 역할 변화</h2>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <p style="color:var(--text);">Vibe Coding이 보편화되면서 개발자의 역할이 <span class="highlight">"코드 작성자"</span>에서 <span class="highlight">"AI 지휘자"</span>로 변화하고 있습니다.</p>
+          <div class="card">
+            <h3>🎭 새로운 개발자 역할</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p><strong>Vision Director</strong>: 무엇을 만들지 방향 설정</p></li>
+              <li><p><strong>Prompt Engineer</strong>: AI에게 효과적으로 지시</p></li>
+              <li><p><strong>Code Reviewer</strong>: AI 생성 코드 검증 · 감수</p></li>
+              <li><p><strong>Security Auditor</strong>: 취약점 발굴 · 패치</p></li>
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <div class="card" style="background:rgba(124,58,237,0.07);">
+            <h3>📊 역량 중요도 변화</h3>
+            <div style="display:flex; flex-direction:column; gap:0.8vh; margin-top:0.8vh;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <p style="font-size:clamp(11px,1vw,13px);">논리적 사고 / 문제 해결</p>
+                  <p style="font-size:clamp(11px,1vw,13px); color:var(--success);">▲ 상승</p>
+                </div>
+                <div class="progress-wrap"><div class="progress-fill" style="width:90%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <p style="font-size:clamp(11px,1vw,13px);">보안 / 검토 능력</p>
+                  <p style="font-size:clamp(11px,1vw,13px); color:var(--success);">▲ 상승</p>
+                </div>
+                <div class="progress-wrap"><div class="progress-fill" style="width:85%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <p style="font-size:clamp(11px,1vw,13px);">커뮤니케이션 / 설명 능력</p>
+                  <p style="font-size:clamp(11px,1vw,13px); color:var(--success);">▲ 상승</p>
+                </div>
+                <div class="progress-wrap"><div class="progress-fill" style="width:80%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <p style="font-size:clamp(11px,1vw,13px);">문법 암기 / 반복 코딩</p>
+                  <p style="font-size:clamp(11px,1vw,13px); color:var(--danger);">▼ 하락</p>
+                </div>
+                <div class="progress-wrap"><div class="progress-fill" style="width:30%; background:linear-gradient(90deg,var(--danger),#f97316);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 13 — BEST PRACTICES
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-13">
+    <div class="slide-grid"></div>
+    <div class="slide-number">13 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Best Practices</div>
+        <h2>올바른 Vibe Coding 활용법</h2>
+      </div>
+      <div class="two-col-wide">
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <div class="card">
+            <h3>✅ 이럴 때 사용하세요</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>프로토타입 · MVP 신속 개발</p></li>
+              <li><p>개인 프로젝트 · 주말 실험</p></li>
+              <li><p>반복적인 보일러플레이트 코드 생성</p></li>
+              <li><p>새로운 기술 스택 빠르게 탐색</p></li>
+              <li><p>비개발자의 첫 번째 앱 제작</p></li>
+            </ul>
+          </div>
+          <div class="card" style="border-color:rgba(239,68,68,0.3);">
+            <h3 class="danger-text">⛔ 이럴 땐 주의하세요</h3>
+            <ul class="check-list" style="margin-top:0.6vh;">
+              <li><p>실제 사용자 데이터를 다루는 서비스</p></li>
+              <li><p>금융 · 의료 등 민감한 도메인</p></li>
+              <li><p>코드 리뷰 없이 즉시 프로덕션 배포</p></li>
+              <li><p>보안 감사 없는 대규모 시스템</p></li>
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:1vh;">
+          <div class="card" style="background:rgba(16,185,129,0.05); border-color:rgba(16,185,129,0.3);">
+            <h3 class="success-text">🛡 안전한 사용을 위한 체크리스트</h3>
+            <ul class="check-list" style="margin-top:0.8vh;">
+              <li><p>생성된 코드 <strong>반드시 검토</strong></p></li>
+              <li><p>보안 취약점 스캔 도구 병행</p></li>
+              <li><p>의존성 패키지 출처 확인</p></li>
+              <li><p>2단계 프롬프트: 생성 → 보안 리뷰 요청</p></li>
+              <li><p>프로덕션 전 별도 보안 감사</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 14 — FUTURE OUTLOOK
+  ══════════════════════════════════ -->
+  <div class="slide" id="slide-14">
+    <div class="slide-grid"></div>
+    <div class="slide-number">14 / 15</div>
+    <div class="slide-content">
+      <div class="section-title-wrap">
+        <div class="slide-tag">Outlook</div>
+        <h2>Vibe Coding의 미래 전망</h2>
+      </div>
+      <div class="card-grid card-grid-3">
+        <div class="card" style="text-align:center;">
+          <div class="big-icon" style="margin-bottom:0.5vh;">📐</div>
+          <h3>규범화 · 표준화</h3>
+          <p style="margin-top:0.6vh;">유럽 DORA · 미국 보험 정책 등 <span class="accent-text">규제 기관이 대응</span> 시작. AI 코드도 보안 감사 문서화 요구</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="big-icon" style="margin-bottom:0.5vh;">🔒</div>
+          <h3>보안 도구 진화</h3>
+          <p style="margin-top:0.6vh;">AI가 생성한 코드를 <span class="accent-text">AI가 검토</span>하는 자동 보안 파이프라인 등장 예상. "생성 → 검증" 루프 자동화</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="big-icon" style="margin-bottom:0.5vh;">🌐</div>
+          <h3>개발 민주화 가속</h3>
+          <p style="margin-top:0.6vh;">비개발자도 소프트웨어 창작 가능 → <span class="accent-text">소프트웨어 창작의 대중화</span>. 코딩 교육 패러다임도 변화</p>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(124,58,237,0.06); text-align:center; margin-top:0.5vh;">
+        <p style="font-size:clamp(13px,1.3vw,17px); color:var(--text);">
+          Vibe Coding은 <span class="highlight">사라지지 않는다</span> — 하지만 성숙한 도구와 가이드라인 없이는<br>
+          <span class="danger-text">빠른 혁신과 심각한 보안 사고</span>가 동시에 일어날 수 있다
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 15 — ENDING
+  ══════════════════════════════════ -->
+  <div class="slide slide-full-center" id="slide-15">
+    <div class="slide-grid"></div>
+    <div class="slide-number">15 / 15</div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:2.5vh; max-width:800px;">
+      <div class="ending-orb">🌊</div>
+      <div>
+        <div class="slide-tag">Conclusion</div>
+        <h2 class="grad" style="font-size:clamp(28px,4vw,54px);">바이브를 타되,<br>코드를 놓치지 마라</h2>
+      </div>
+      <div class="divider" style="width:80px; margin:0 auto;"></div>
+      <p style="max-width:600px; color:var(--text2); font-size:clamp(13px,1.2vw,16px); line-height:1.8;">
+        Vibe Coding은 소프트웨어 개발의 장벽을 낮추는 <span class="success-text">강력한 도구</span>입니다.<br>
+        그러나 <span class="danger-text">코드의 존재를 잊는 것</span>과 <span class="highlight">코드의 책임까지 잊는 것</span>은 다릅니다.<br>
+        속도와 안전, 창의와 검증의 균형이 핵심입니다.
+      </p>
+      <div style="display:flex; gap:clamp(8px,1vw,14px); flex-wrap:wrap; justify-content:center; margin-top:0.5vh;">
+        <span class="badge badge-purple">Cursor</span>
+        <span class="badge badge-green">GitHub Copilot</span>
+        <span class="badge badge-gold">Replit Agent</span>
+        <span class="badge badge-red">보안 감사 필수</span>
+      </div>
+      <p style="color:var(--text3); font-size:clamp(10px,0.9vw,12px); letter-spacing:0.1em;">
+        Based on · Ars Technica, "Is vibe coding with AI gnarly or reckless? Maybe some of both." (Mar 2025)
+      </p>
+    </div>
+  </div>
+
+</div><!-- /slideshow -->
+
+<!-- Navigation -->
+<div id="nav">
+  <button class="nav-btn" onclick="changeSlide(-1)" title="이전 (←)">‹</button>
+  <div id="progress-dots"></div>
+  <span id="slide-counter">1 / 15</span>
+  <button class="nav-btn" onclick="changeSlide(1)" title="다음 (→)">›</button>
+</div>
+
+<script>
+  const TOTAL = 15;
+  let current = 1;
+  let transitioning = false;
+
+  // Build dots
+  const dotsEl = document.getElementById('progress-dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    if (transitioning || n === current || n < 1 || n > TOTAL) return;
+    transitioning = true;
+
+    const prev = document.getElementById('slide-' + current);
+    const next = document.getElementById('slide-' + n);
+
+    prev.classList.add('exit');
+    prev.classList.remove('active');
+
+    setTimeout(() => {
+      prev.classList.remove('exit');
+      next.classList.add('active');
+      transitioning = false;
+    }, 50);
+
+    current = n;
+    document.getElementById('slide-counter').textContent = n + ' / ' + TOTAL;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i + 1 === n);
+    });
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); changeSlide(-1); }
+    if (e.key === 'Home')  goTo(1);
+    if (e.key === 'End')   goTo(TOTAL);
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    if (e.key === 'Escape') { if (document.fullscreenElement) document.exitFullscreen(); }
+  });
+
+  // Touch swipe
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = touchX - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) changeSlide(dx > 0 ? 1 : -1);
+  });
+
+  // Fullscreen
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        document.getElementById('fullscreen-hint').classList.add('gone');
+      }).catch(() => {});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      document.getElementById('fullscreen-hint').classList.remove('gone');
+    }
+  });
+
+  // Auto-hide hint after 4s
+  setTimeout(() => {
+    document.getElementById('fullscreen-hint').classList.add('gone');
+  }, 4000);
+
+  // Hide nav in fullscreen (optional: keep it)
+  // document.addEventListener('fullscreenchange', () => {
+  //   document.getElementById('nav').classList.toggle('hidden', !!document.fullscreenElement);
+  // });
+</script>
+</body>
+</html>
+
